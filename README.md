@@ -1,40 +1,49 @@
-# Enavue Retail Intelligence
+# Data Intelligence Studio
 
-A retail analytics project focused on one decision: **Can finance and marketing use the same invoice data to report monthly sales and customer retention?**
+Data Intelligence Studio is an open-source project for inspecting, preparing, and analyzing data across domains. The goal is to give analysts, researchers, and students a reproducible workflow from the first look at a dataset to a report they can share.
 
-The project starts with a UK online retailer's transaction history. The first release will reconcile monthly sales by country and show how cancellations, repeated lines, and missing customer identifiers affect the figures.
+**Project status:** Early development. This repository currently contains the project overview and roadmap. The first planned release is **Dataset Inspector**.
 
-## Business questions
+## First release · Dataset Inspector
 
-- How much merchandise value remains after recorded cancellations?
-- How much sales value can be attributed to identifiable customers?
-- Which changes in monthly sales warrant investigation before a report is released?
+Before using a dataset, an analyst needs to know what it contains, how much information is missing, and which fields need closer inspection. Dataset Inspector will answer those questions from the command line using Python.
 
-## Reporting principles
+| Input | Inspection | Output |
+| --- | --- | --- |
+| CSV or JSON file | Dimensions, column names, inferred types, missing values, sample rows, and basic numerical summaries | A readable terminal summary and a structured JSON report |
 
-| Decision | Treatment |
-| --- | --- |
-| Counting transactions | Count invoices separately from product lines. An invoice can contain several products. |
-| Handling cancellations | Identify cancellation invoices and review quantity signs before calculating net value. |
-| Reviewing repeated rows | Measure the effect of potential duplicates before excluding them. |
-| Measuring retention | State which customers are identifiable and disclose the share of sales outside that group. |
-| Comparing periods | Flag incomplete months and use comparable reporting windows. |
+For example, a dataset with 1,000 rows and 12 columns contains 12,000 cells. If 240 cells are missing, 11,760 are populated. That gives **98% completeness**. The values still need separate checks for accuracy, consistency, and validity.
 
-## Planned deliverables
+## Development roadmap
 
-1. **Data quality audit** — Document the source fields, quantify exceptions, and recommend which records each report can use.
-2. **Monthly sales report** — Summarize gross merchandise value, cancellations, and net merchandise value by country in GBP.
-3. **Customer retention analysis** — Compare repeat purchasing across customer cohorts and document coverage gaps.
-4. **Reporting dashboard** — Present monthly trends with metric definitions, quality checks, and reproducible refresh instructions.
+Each project will start as an independently usable tool with documented inputs, outputs, and tests. Integration will happen as tools begin to share data and workflows.
 
-## Data source
+| # | Project | Planned outcome |
+| --- | --- | --- |
+| 01 | Dataset Inspector | Preview files and summarize their structure and completeness. |
+| 02 | Data Quality Toolkit | Validate records, flag inconsistencies, and document transformations. |
+| 03 | Statistical Analysis Toolkit | Explore distributions, estimate uncertainty, and test hypotheses. |
+| 04 | SQL Analytics Engine | Store datasets and run reproducible analytical queries. |
+| 05 | Business Reporting Toolkit | Define metrics and publish spreadsheet and BI reports. |
+| 06 | ML Experimentation Toolkit | Compare models on consistent data splits and evaluation metrics. |
+| 07 | Analytical REST API | Expose inspection, analysis, and prediction through documented endpoints. |
+| 08 | Interactive Data Dashboard | Explore results through accessible charts, filters, and tables. |
+| 09 | Workspace Management System | Manage projects, membership, and access permissions. |
+| 10 | Collaborative Analysis Application | Share analyses and review findings with teammates. |
+| 11 | Deep Learning Toolkit | Evaluate neural networks against simpler baselines. |
+| 12 | Intelligent Data Assistant | Answer questions using dataset results and cite supporting documents. |
+| 13 | Automated Reporting Engine | Schedule reports, handle failed runs, and request approval before delivery. |
+| 14 | Data Engineering Pipeline | Ingest and validate batch and streaming data while tracking its origin. |
+| 15 | Production and Integration | Connect the tools and verify end-to-end workflows, deployment, and monitoring. |
 
-[Daqing Chen, Online Retail (2015)](https://doi.org/10.24432/C5BW33), UCI Machine Learning Repository. The dataset contains 541,909 invoice lines from 1 December 2010 through 9 December 2011 and is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+## Engineering principles
 
-The source contains quantities and unit prices, but no independent payment ledger. Calculated merchandise values cannot establish cash received or audited revenue.
+- Preserve source data and record transformations so results can be reproduced.
+- Document metric definitions, assumptions, and limitations alongside each report.
+- Keep analytical logic independent of command-line, API, and web interfaces.
+- Test each tool independently and verify that its outputs work with downstream tools.
+- Keep private datasets, credentials, and local environments out of version control.
 
-## Project status
+## Author
 
-**Scoping and data profiling.** The first milestone is a documented assessment of reporting eligibility. The source workbook and working notebooks are maintained locally.
-
-**Maintainer** · [Muhammad Hassan Shah](https://github.com/CodeByHassanX) · Enavue
+[Muhammad Hassan Shah](https://github.com/CodeByHassanX)
