@@ -2,11 +2,11 @@
 
 Data Intelligence Studio is an open-source project for inspecting, preparing, and analyzing data across domains. The goal is to give analysts, researchers, and students a reproducible workflow from the first look at a dataset to a report they can share.
 
-**Project status:** Early development. This repository currently contains the project overview and roadmap. The first planned release is **Dataset Inspector**.
+**Project status:** Early development. The [Dataset Inspector](projects/01-dataset-inspector/README.md) now calculates completeness and estimates storage from supplied metadata using standard Python.
 
-## First release · Dataset Inspector
+## Dataset Inspector · Planned file support
 
-Before using a dataset, an analyst needs to know what it contains, how much information is missing, and which fields need closer inspection. Dataset Inspector will answer those questions from the command line using Python.
+Before using a dataset, an analyst needs to know what it contains, how much information is missing, and which fields need closer inspection. The next stages will extend the metadata summary to inspect files directly.
 
 | Input | Inspection | Output |
 | --- | --- | --- |
