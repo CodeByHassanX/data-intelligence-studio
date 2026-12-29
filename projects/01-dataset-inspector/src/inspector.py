@@ -1,8 +1,18 @@
 """Summarize dataset metadata without reading the underlying records."""
 
+import argparse
 
-def build_summary(name, rows, columns, missing_cells, *, author, source, file_format, description):
+DEFAULT_TARGET = 95
+
+
+def build_summary(
+    name, rows, columns, missing_cells, *, author, source, file_format, description,
+    target=DEFAULT_TARGET,
+):
     """Return a text report for a rectangular dataset with integer counts."""
+    if type(target) is not int or not 0 <= target <= 100:
+        raise ValueError("Completeness target must be a whole percentage from 0 to 100.")
+
     for count in (rows, columns, missing_cells):
         if type(count) is not int or count < 0:
             raise ValueError("Dimensions and missing cells must be non-negative integers.")
@@ -14,10 +24,14 @@ def build_summary(name, rows, columns, missing_cells, *, author, source, file_fo
 
     # Empty tables have no denominator for either percentage.
     if total_cells == 0:
-        missing_rate = completeness = rating = "N/A"
+        missing_rate = completeness = rating = corrections = "N/A"
     else:
         missing_rate = f"{missing_cells / total_cells:.2%}"
         completeness = f"{available_cells / total_cells:.2%}"
+
+        # Round the required population up to a whole cell using integer arithmetic.
+        required_cells = (target * total_cells + 99) // 100
+        corrections = f"{max(0, required_cells - available_cells):,}"
 
         # Compare exact counts so rounding for display cannot promote a rating.
         if available_cells * 100 >= 95 * total_cells:
@@ -46,6 +60,8 @@ def build_summary(name, rows, columns, missing_cells, *, author, source, file_fo
         f"Missing percentage : {missing_rate}\n"
         f"Completeness       : {completeness}\n"
         f"Completeness rating: {rating}\n"
+        f"Completeness target: {target}%\n"
+        f"Corrections needed : {corrections}\n"
         "\nESTIMATED STORAGE (8 bytes per cell)\n"
         f"{estimated_bytes:,} bytes | {estimated_bytes / 1000:,.2f} kB | "
         f"{estimated_bytes / 1_000_000:,.3f} MB"
@@ -53,7 +69,17 @@ def build_summary(name, rows, columns, missing_cells, *, author, source, file_fo
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--target", type=int, default=DEFAULT_TARGET,
+        help="Minimum completeness as a whole percentage (0 to 100, default %(default)s).",
+    )
+    args = parser.parse_args()
+    if not 0 <= args.target <= 100:
+        parser.error("--target must be between 0 and 100")
+
     print(build_summary(
+        target=args.target,
         name="Student Performance",
         rows=1000,
         columns=12,
