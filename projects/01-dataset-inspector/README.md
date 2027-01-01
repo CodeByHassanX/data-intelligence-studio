@@ -11,6 +11,16 @@ python src/inspector.py
 python tests/check_summary.py
 ```
 
+## Inspect columns and sample records
+
+The built-in Student Performance example displays up to three synthetic records. Each line shows one field, with values in sample order. For example, `90 | N/A | 70` means the second record has no art score. Zero and `False` remain visible.
+
+In [inspector.py](src/inspector.py), the dataset dictionary combines full-table metadata with an ordered tuple of column names and a list of record dictionaries. The inspector compares sets of keys to validate each record, then iterates over the declared columns to keep the display order consistent.
+
+When calling `build_summary`, supply optional `column_names` and `sample_records` together to display a preview. Names must be unique, nonblank strings matching the declared column count. Each record must contain exactly those keys. Use `None` for a missing value. Passing names alone displays just the headers.
+
+The preview illustrates the structure. Completeness and storage estimates still use the supplied full-table counts. Interactive mode accepts counts only and omits the preview.
+
 ## Inspect your own counts
 
 Run the interactive mode with the default 95% target or supply a custom target.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
-from inspector import build_summary
+from inspector import build_summary, format_preview
 
 
 def report(rows, columns, missing, target=95):
@@ -23,6 +23,7 @@ class SummaryTests(unittest.TestCase):
             [sys.executable, str(PROJECT / "src" / "inspector.py")], text=True
         )
         for entry in (
+            "SAMPLE PREVIEW (3 of 1,000 rows)", "S001 | S002 | S003", "90 | N/A | 70",
             "Dataset name       : Student Performance", "Source             : Synthetic example",
             "Total rows         : 1,000", "Total columns      : 12",
             "Total cells        : 12,000", "Available cells    : 11,760",
@@ -98,6 +99,40 @@ class SummaryTests(unittest.TestCase):
                 report(*values)
 
 
+class PreviewTests(unittest.TestCase):
+    def test_declared_order_and_false_values(self):
+        records = [{"a": False, "b": 0}, {"b": None, "a": True}]
+        preview = format_preview(("b", "a"), records, 2, 2)
+        self.assertEqual(preview.splitlines()[-2:], ["b : 0 | N/A", "a : False | True"])
+
+    def test_preview_limit(self):
+        records = [{"x": i} for i in range(5)]
+        preview = format_preview(("x",), records, 5, 1)
+        self.assertIn("(3 of 5 rows)", preview)
+        self.assertEqual(preview.splitlines()[-1], "x : 0 | 1 | 2")
+        self.assertEqual(len(records), 5)
+
+    def test_headers_without_samples(self):
+        self.assertIn("id, score", format_preview(("id", "score"), [], 0, 2))
+        self.assertEqual(format_preview((), [], 0, 0), "")
+
+    def test_invalid_columns(self):
+        for names in (("id", "id"), ("id", " "), ("id", 1), ("id",)):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                format_preview(names, [], 1, 2)
+
+    def test_mismatched_records(self):
+        for record in ({}, {"y": 1}, {"x": 1, "y": 2}, [1]):
+            with self.subTest(record=record), self.assertRaisesRegex(ValueError, "record 1"):
+                format_preview(("x",), [record], 1, 1)
+
+    def test_records_require_names_and_rows(self):
+        with self.assertRaises(ValueError):
+            format_preview(None, [{"x": 1}], 1, 1)
+        with self.assertRaises(ValueError):
+            format_preview(("x",), [{"x": 1}], 0, 1)
+
+
 class InteractiveTests(unittest.TestCase):
     def run_cli(self, answers, *options):
         return subprocess.run(
@@ -111,6 +146,7 @@ class InteractiveTests(unittest.TestCase):
         self.assertIn("Dataset name       : Survey\n", result.stdout)
         self.assertIn("Corrections needed : 3\n", result.stdout)
         self.assertNotIn("Student Performance", result.stdout)
+        self.assertNotIn("SAMPLE PREVIEW", result.stdout)
 
     def test_retry_invalid_fields(self):
         result = self.run_cli("   \nSurvey\nabc\n-1\n2\n1.5\n3\n7\n6\n")
