@@ -10,6 +10,8 @@ def build_summary(
     target=DEFAULT_TARGET,
 ):
     """Return a text report for a rectangular dataset with integer counts."""
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Dataset name cannot be blank.")
     if type(target) is not int or not 0 <= target <= 100:
         raise ValueError("Completeness target must be a whole percentage from 0 to 100.")
 
@@ -68,24 +70,68 @@ def build_summary(
     )
 
 
+def read_count(label, maximum=None):
+    """Ask again until the user supplies a count in the permitted range."""
+    while True:
+        try:
+            count = int(input(f"{label}: "))
+        except ValueError:
+            print("Enter a whole number.")
+            continue
+
+        if count < 0:
+            print("Enter zero or a positive number.")
+        elif maximum is not None and count > maximum:
+            print(f"Enter at most {maximum:,}.")
+        else:
+            return count
+
+
+def interactive_summary(target):
+    """Collect metadata without reading or changing any dataset."""
+    name = input("Dataset name: ").strip()
+    while not name:
+        print("Dataset name cannot be blank.")
+        name = input("Dataset name: ").strip()
+
+    rows = read_count("Rows")
+    columns = read_count("Columns")
+    missing = read_count("Missing cells", maximum=rows * columns)
+    return build_summary(
+        name, rows, columns, missing, target=target,
+        author="Unspecified", source="Manual entry",
+        file_format="Unspecified", description="User-supplied counts",
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--target", type=int, default=DEFAULT_TARGET,
         help="Minimum completeness as a whole percentage (0 to 100, default %(default)s).",
     )
+    parser.add_argument(
+        "-i", "--interactive", action="store_true",
+        help="Prompt for dataset name and counts instead of using the example.",
+    )
     args = parser.parse_args()
     if not 0 <= args.target <= 100:
         parser.error("--target must be between 0 and 100")
 
-    print(build_summary(
-        target=args.target,
-        name="Student Performance",
-        rows=1000,
-        columns=12,
-        missing_cells=240,
-        author="Data Intelligence Studio",
-        source="Synthetic example",
-        file_format="CSV (illustrative)",
-        description="Example dimensions and missing counts for a student results table.",
-    ))
+    if args.interactive:
+        try:
+            print(interactive_summary(args.target))
+        except (EOFError, KeyboardInterrupt):
+            parser.exit(1, "\nInput cancelled. No summary generated.\n")
+    else:
+        print(build_summary(
+            target=args.target,
+            name="Student Performance",
+            rows=1000,
+            columns=12,
+            missing_cells=240,
+            author="Data Intelligence Studio",
+            source="Synthetic example",
+            file_format="CSV (illustrative)",
+            description="Example dimensions and missing counts for a student results table.",
+        ))

@@ -98,5 +98,43 @@ class SummaryTests(unittest.TestCase):
                 report(*values)
 
 
+class InteractiveTests(unittest.TestCase):
+    def run_cli(self, answers, *options):
+        return subprocess.run(
+            [sys.executable, str(PROJECT / "src" / "inspector.py"), "--interactive", *options],
+            input=answers, text=True, capture_output=True, timeout=10,
+        )
+
+    def test_custom_target(self):
+        result = self.run_cli("  Survey  \n10\n5\n8\n", "--target", "90")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Dataset name       : Survey\n", result.stdout)
+        self.assertIn("Corrections needed : 3\n", result.stdout)
+        self.assertNotIn("Student Performance", result.stdout)
+
+    def test_retry_invalid_fields(self):
+        result = self.run_cli("   \nSurvey\nabc\n-1\n2\n1.5\n3\n7\n6\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Dataset name cannot be blank", result.stdout)
+        self.assertEqual(result.stdout.count("Enter a whole number"), 2)
+        self.assertIn("Enter zero or a positive number", result.stdout)
+        self.assertIn("Enter at most 6.", result.stdout)
+        self.assertIn("Total cells        : 6\n", result.stdout)
+        self.assertIn("Completeness       : 0.00%", result.stdout)
+
+    def test_zero_limit(self):
+        result = self.run_cli("Empty\n0\n12\n1\n0\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Enter at most 0.", result.stdout)
+        self.assertIn("Completeness       : N/A", result.stdout)
+
+    def test_interrupted_input(self):
+        result = self.run_cli("Survey\n10\n")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Input cancelled", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("DATA COMPLETENESS", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

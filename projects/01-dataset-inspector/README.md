@@ -1,6 +1,6 @@
 # Dataset Inspector
 
-A Python command-line example for checking how much of a rectangular dataset is populated before analysis. This version uses synthetic metadata and requires no external packages or student records.
+A Python command-line example for checking how much of a rectangular dataset is populated before analysis. It accepts manually entered counts or a synthetic example and requires no external packages or student records.
 
 ## Run
 
@@ -11,7 +11,18 @@ python src/inspector.py
 python tests/check_summary.py
 ```
 
-Change the example arguments at the bottom of [inspector.py](src/inspector.py) to try another dataset. The format label describes the example. Reading CSV and JSON files is planned for a later milestone.
+## Inspect your own counts
+
+Run the interactive mode with the default 95% target or supply a custom target.
+
+```sh
+python src/inspector.py --interactive
+python src/inspector.py -i --target 90
+```
+
+Enter a dataset name, row count, column count, and missing cell count. For example, enter **Survey**, **10**, **5**, and **8**. At 90% completeness, 45 of the 50 cells must be populated. With 42 populated, the report shows 3 corrections needed.
+
+A blank name, a negative or non-integer count, or more missing cells than the table contains triggers a retry for that field. If either dimension is zero, enter zero missing cells. Press Ctrl+C to cancel. The tool only uses the supplied metadata and does not open or save a dataset.
 
 ## Set a completeness target
 
